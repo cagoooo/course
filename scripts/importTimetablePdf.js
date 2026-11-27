@@ -26,6 +26,8 @@ const outPath = path.resolve(outArg || `smes_data_${semesterId}.json`);
 const PERIODS_PER_DAY = 7;
 const DAYS = 5;
 const toHalfWidth = s => s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+// 總課表的排課系統字型沒有「鱻」，會印成「鮮活」；學校特色課程正式名稱是「鱻活石門」
+const SUBJECT_RENAME = { '鮮活': '鱻活石門' };
 
 async function readPages(file) {
     const doc = await getDocument({ data: new Uint8Array(fs.readFileSync(file)), verbosity: 0 }).promise;
@@ -72,7 +74,8 @@ function parsePage(items, errors) {
             const strs = arr.sort((a, b) => b.y - a.y || b.x - a.x).map(a => a.s);
             const grade = strs.filter(s => /^[1-6]$/.test(s));
             const suffix = strs.filter(s => /^\d\d$/.test(s));
-            const subject = strs.filter(s => !/^\d+$/.test(s)).join('');
+            const rawSubject = strs.filter(s => !/^\d+$/.test(s)).join('');
+            const subject = SUBJECT_RENAME[rawSubject] || rawSubject;
             const day = Math.floor(slot / 8), period = slot % 8 + 1;
             if (grade.length !== 1 || suffix.length !== 1 || !subject) {
                 errors.push(`格子內容無法辨識：${t.name} 星期${day + 1}第${period}節 ${strs.join('|')}`);
