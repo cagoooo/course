@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { firestoreService } from '../services/firestoreService';
+import { useAuth } from './AuthContext';
 
 const SemesterContext = createContext();
 
@@ -8,14 +9,28 @@ export function useSemester() {
 }
 
 export function SemesterProvider({ children }) {
-    const [semesters, setSemesters] = useState([]);
+    const [allSemesters, setSemesters] = useState([]);
     const [currentSemesterId, setCurrentSemesterId] = useState(null);
     const [loading, setLoading] = useState(true);
+    const { isAdmin } = useAuth();
+
+    // 一般使用者只看得到最新學期，避免老師誤切到舊學期；管理員可看全部（查舊資料、建立新學期時複製）
+    const semesters = isAdmin ? allSemesters : allSemesters.slice(0, 1);
 
     // Initial Load
     useEffect(() => {
         loadSemesters();
     }, []);
+
+    // 非管理員目前停在看不到的舊學期（例如瀏覽器記住的 110-1、管理員登出後）時，切回最新學期
+    useEffect(() => {
+        if (isAdmin || allSemesters.length === 0 || !currentSemesterId) return;
+        const latestId = allSemesters[0].id;
+        if (currentSemesterId !== latestId) {
+            setCurrentSemesterId(latestId);
+            try { localStorage.setItem('smes_current_semester', latestId); } catch { /* 無法寫入時仍正常顯示 */ }
+        }
+    }, [isAdmin, allSemesters, currentSemesterId]);
 
     const loadSemesters = async () => {
         setLoading(true);
