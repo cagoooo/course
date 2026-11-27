@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { canMoveCourse } from '../utils/rbac';
 import ScheduleGrid from '../components/ScheduleGrid';
 import './ClassSchedule.css';
+import '../styles/picker.css';
 
 function ClassSchedule() {
     const { currentSemesterId, loading: semesterLoading } = useSemester();
