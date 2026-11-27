@@ -87,6 +87,7 @@ async function main() {
     const errors = [];
     const pages = await readPages(pdfPath);
     const parsed = pages.flatMap(items => parsePage(items, errors));
+    if (parsed.length === 0) errors.push('沒有讀到任何老師：這份 PDF 可能不是「教師總課表」版面（例如 Excel 匯出的總表）');
 
     for (const t of parsed) {
         if (t.total !== t.cells.length) errors.push(`節數不符：${t.name} 表上 ${t.total}、解析 ${t.cells.length}`);
