@@ -49,3 +49,6 @@ firebase-export*
 # OS
 .DS_Store
 Thumbs.db
+
+# Windows crash dumps
+*.stackdump
