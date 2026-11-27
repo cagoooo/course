@@ -22,7 +22,9 @@ export default defineConfig({
                 navigateFallbackDenylist: [/^\/api/],
                 runtimeCaching: [
                     {
-                        urlPattern: /^https?:\/\/.*/,
+                        // 只快取本站自己的檔案。不可攔截 Firestore／Google 登入等外部連線：
+                        // 資料庫長連線會讓舊版 Service Worker 一直「有請求在處理」，新版卡在等待中無法換版
+                        urlPattern: ({ url }) => url.origin === self.location.origin,
                         handler: 'StaleWhileRevalidate',
                         options: {
                             cacheName: 'smes-runtime-cache',
