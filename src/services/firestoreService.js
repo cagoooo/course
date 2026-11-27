@@ -22,7 +22,7 @@ export const firestoreService = {
         const semesterRef = doc(db, 'semesters', id);
         const snapshot = await getDoc(semesterRef);
         if (snapshot.exists()) {
-            throw new Error('閰脣飛?誨蝣澆歇摮');
+            throw new Error('該學期代碼已存在');
         }
 
         // Create the semester document
@@ -103,7 +103,7 @@ export const firestoreService = {
             } catch (e) {
                 console.error("Copy failed partial:", e);
                 // We don't rollback semester creation, just alert user via error
-                throw new Error("摮豢?撱箇???嚗?鞈?銴ˊ?潛??航炊: " + e.message);
+                throw new Error("學期已建立，但複製資料時發生錯誤: " + e.message);
             }
         }
     },

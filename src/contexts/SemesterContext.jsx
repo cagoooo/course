@@ -34,8 +34,13 @@ export function SemesterProvider({ children }) {
             // 3. Fallback to '110-1' (default) if list is empty
             const saved = localStorage.getItem('smes_current_semester');
             const found = list.find(s => s.id === saved);
+            // 出現比上次看到的還新的學期時，所有人自動切到最新學期一次；之後手動切換仍會被記住
+            const latestId = list[0]?.id;
+            const lastSeenLatest = localStorage.getItem('smes_latest_semester_seen');
+            const hasNewSemester = latestId && lastSeenLatest !== latestId;
+            if (latestId) localStorage.setItem('smes_latest_semester_seen', latestId);
 
-            if (found) {
+            if (found && !hasNewSemester) {
                 setCurrentSemesterId(found.id);
             } else if (list.length > 0) {
                 const latest = list[0].id;

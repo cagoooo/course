@@ -23,7 +23,6 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 const DATA_FILE = path.resolve(__dirname, '../smes_data.json');
-const SEMESTER_ID = '110-1'; // Matching the JSON output
 
 async function upload() {
     if (!fs.existsSync(DATA_FILE)) {
@@ -32,6 +31,8 @@ async function upload() {
     }
 
     const data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    // 學期代碼以 parser.js 產出的 meta.semester 為準
+    const SEMESTER_ID = data.meta?.semester || '110-1';
     console.log(`Uploading data for Semester: ${SEMESTER_ID}...`);
 
     // 1. Create Semester Doc

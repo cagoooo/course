@@ -6,7 +6,16 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DATA_DIR = path.resolve(__dirname, '../Ys110-1');
+// 用法：node scripts/parser.js [學期代碼]，例如 node scripts/parser.js 115-1
+// 會讀取專案根目錄的 Ys<學期代碼> 資料夾（排課系統 STC 匯出），預設 110-1
+const SEMESTER_ID = process.argv[2] || '110-1';
+const DATA_DIR = path.resolve(__dirname, `../Ys${SEMESTER_ID}`);
+if (!fs.existsSync(DATA_DIR)) {
+    console.error(`找不到資料夾：${DATA_DIR}`);
+    process.exit(1);
+}
+// 110-1 原始資料把第 0、1 位教師當成「未指定」佔位符；其他學期需看過實際資料再決定
+const PLACEHOLDER_TEACHER_IDS = SEMESTER_ID === '110-1' ? [0, 1] : [];
 const OUTPUT_FILE = path.resolve(__dirname, '../smes_data.json');
 
 // --- Helper Functions ---
@@ -40,7 +49,7 @@ function readBinaryLines(filename, lineLength = null) {
 
 // --- Main Parsing Logic ---
 function parse() {
-    console.log('Starting SMES Data Parsing...');
+    console.log(`Starting SMES Data Parsing for ${SEMESTER_ID} (${DATA_DIR})...`);
 
     // 1. Teachers
     // Format: Name per line
@@ -157,7 +166,7 @@ function parse() {
                 if (tIdParsed >= 0 && tIdParsed < teachers.length) {
                     // Option A: Treat 0 ("杜惠玲") and 1 ("張乃心") as "Unassigned" 
                     // because they are used as default/homeroom placeholders in source data.
-                    if (tIdParsed === 0 || tIdParsed === 1) {
+                    if (PLACEHOLDER_TEACHER_IDS.includes(tIdParsed)) {
                         teacherId = null;
                     } else {
                         teacherId = String(tIdParsed);
@@ -180,7 +189,7 @@ function parse() {
     // Final Output
     const result = {
         meta: {
-            semester: '110-1', // Should read from Stc.INI
+            semester: SEMESTER_ID,
             timestamp: new Date().toISOString()
         },
         teachers,

@@ -5,9 +5,19 @@
 
 ---
 
-## [Unreleased]
+## [2.13.0] - 2026-11-27 · 115-1 學期上線
+
+### ✨ Added
+- **全校教師總課表 PDF 轉檔** (`scripts/importTimetablePdf.js`)：排課系統匯出的教師總課表 PDF → 網站資料格式，自動核對每位老師節數與表上合計、檢查衝堂
+- **學期資料上傳** (`scripts/uploadSemesterRest.js`)：以專案擁有者身分寫入 Firestore，學期已存在時中止避免覆蓋
+- 115-1 學期資料：65 位老師、31 班、857 節、430 筆排課需求
+
+### 🔧 Changed
+- 出現較新的學期時，所有使用者自動切到最新學期一次（之後手動切換仍會記住）
+- `scripts/parser.js` 可指定學期代碼（`node scripts/parser.js 115-1`）
 
 ### 🐛 Fixed
+- 新增學期時「學期代碼已存在」「複製資料失敗」兩則錯誤訊息亂碼
 - **停用中的舊 Service Worker** (`public/sw.js`)：修正離線快取只清除自己的舊快取，不再誤刪同網域其他工具的快取
   - 只刪本站舊快取 `smes-cache-v1`、`smes-runtime-cache` 與名稱含 `/course/` 範圍網址的 workbox 快取，仍保留自我登出並重新整理
   - 註：正式站 `/course/sw.js` 由 vite-plugin-pwa 產生並覆蓋此檔，此檔目前不會上線
