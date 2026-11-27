@@ -442,12 +442,22 @@ export const firestoreService = {
 
         const roomGrid = Array(35).fill(null);
 
+        // 115-1 起每一節課直接記錄上課教室（period.roomId，來自教學組的班級課表與專科教室課表）；
+        // 舊學期沒有 roomId，沿用「老師綁定教室」的推算方式
+        const usesRoomIds = allSchedules.some(s => (s.periods || []).some(p => p && p.roomId));
+
         allSchedules.forEach(schedule => {
             if (!schedule.periods) return;
             schedule.periods.forEach((period, index) => {
-                // Find if the teacher of this period is assigned to this classroom
-                const teacher = teachers.find(t => t.id === period.teacherId);
-                if (teacher && teacher.classroomId === classroomId) {
+                if (!period || !period.courseId) return;
+                let inRoom;
+                if (usesRoomIds) {
+                    inRoom = period.roomId === classroomId;
+                } else {
+                    const teacher = teachers.find(t => t.id === period.teacherId);
+                    inRoom = !!teacher && teacher.classroomId === classroomId;
+                }
+                if (inRoom) {
                     roomGrid[index] = {
                         classId: schedule.classId,
                         courseId: period.courseId,
@@ -455,6 +465,15 @@ export const firestoreService = {
                     };
                 }
             });
+        });
+
+        // 不屬於單一班級的使用時段（族語直播共學、本土語分組、課照班…）記在教室文件的 extras
+        const roomSnap = await getDoc(doc(db, `semesters/${semesterId}/classrooms`, classroomId));
+        const extras = roomSnap.exists() ? (roomSnap.data().extras || []) : [];
+        extras.forEach(e => {
+            if (e.index >= 0 && e.index < 35 && !roomGrid[e.index]) {
+                roomGrid[e.index] = { label: e.label, note: e.note || '' };
+            }
         });
 
         return roomGrid;

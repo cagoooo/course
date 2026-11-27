@@ -1,0 +1,255 @@
+/*
+ * 桌機閱讀加強（2026-11-27）
+ * 目標：電腦端字更大更清楚、善用螢幕寬度。最後載入（main.jsx 在 index.css 之後 import）。
+ * - 根字級隨螢幕放大：rem 寫的字級、間距會一起長大
+ * - 教師／班級課表頁的樣式原本共用同名 class 互相覆蓋，這裡用頁面容器限定範圍
+ * - 手機（≤1024px）原則上不受影響，主要規則都在 min-width:1025px 內
+ */
+
+/* ── 1. 根字級：桌機 17px、大螢幕 18px ── */
+@media (min-width: 1200px) {
+    html { font-size: 17px; }
+}
+@media (min-width: 1600px) {
+    html { font-size: 18px; }
+}
+
+@media (min-width: 1025px) {
+
+    /* ── 2. 版面寬度 ── */
+    .app-container {
+        max-width: min(1480px, 94vw);
+        padding: 1.25rem clamp(16px, 2vw, 32px);
+    }
+
+    .teacher-schedule-container,
+    .class-schedule-container {
+        max-width: none;
+        padding: 0.5rem 0 1rem;
+    }
+
+    /* ── 3. 導覽列 ── */
+    .main-nav {
+        padding: 0.85rem 1.75rem;
+        margin-bottom: 2.25rem;
+    }
+    .nav-logo { font-size: 1.6rem; }
+    .nav-logo-img { height: 46px; }
+    .nav-item {
+        font-size: 1.08rem;
+        padding: 0.65rem 1.15rem;
+    }
+    .semester-label {
+        font-size: 0.9rem;
+        color: #475569;
+    }
+    .semester-select { font-size: 1.05rem; }
+    .user-name { font-size: 1rem; }
+
+    /* ── 4. 首頁 ── */
+    .dashboard { padding: 1rem 0 2rem; }
+    .dashboard .page-header { margin-bottom: 2.25rem; }
+    .dashboard .page-header h1 {
+        font-size: clamp(2.6rem, 3.2vw, 3.4rem);
+        margin: 0 0 1rem;
+    }
+    .dashboard .subtitle {
+        font-size: 1.2rem;
+        color: #475569;
+        padding: 0.45rem 1.25rem;
+    }
+    .dashboard .grid-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.75rem;
+    }
+    .dashboard .action-card {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto 1fr;
+        column-gap: 1.75rem;
+        align-items: center;
+        padding: 2.25rem 2.5rem 2.25rem 2.75rem;
+    }
+    .dashboard .action-card .icon {
+        grid-row: 1 / 3;
+        font-size: 4.2rem;
+        margin: 0;
+        align-self: center;
+    }
+    .dashboard .action-card h3 {
+        font-size: 1.85rem;
+        margin: 0 0 0.5rem;
+        align-self: end;
+    }
+    .dashboard .action-card p {
+        font-size: 1.12rem;
+        color: #475569;
+        align-self: start;
+    }
+    .dashboard .action-card .card-go {
+        display: inline-block;
+        margin-top: 0.9rem;
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--accent-color, #4f46e5);
+    }
+
+    /* ── 5. 課表查詢頁共用：標題、標籤、輸入框 ── */
+    .teacher-schedule-container .header-section,
+    .class-schedule-container .header-section {
+        margin-bottom: 1.5rem;
+    }
+    .teacher-schedule-container .page-title,
+    .class-schedule-container .page-title {
+        font-size: 2.4rem;
+        margin: 0 0 1rem;
+    }
+    .teacher-schedule-container .field-label,
+    .class-schedule-container .field-label {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #334155;
+        letter-spacing: 0.02em;
+        text-transform: none;
+    }
+    .teacher-schedule-container .search-input,
+    .class-schedule-container .search-input,
+    .teacher-schedule-container .main-select,
+    .class-schedule-container .main-select {
+        font-size: 1.08rem;
+        min-height: 3.2rem;
+    }
+
+    /* ── 6. 教師課表：搜尋與選單左右並排 ── */
+    .teacher-schedule-container .filter-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 1.25rem 2.5rem;
+        align-items: start;
+        padding: 1.75rem 2.25rem;
+        border-radius: 24px;
+        margin-bottom: 1.75rem;
+    }
+    .teacher-schedule-container .search-group,
+    .teacher-schedule-container .select-group {
+        min-width: 0;
+        gap: 0.6rem;
+    }
+    .teacher-schedule-container .type-filter-group {
+        margin-top: 0.4rem;
+    }
+    .teacher-schedule-container .filter-btn {
+        font-size: 1.02rem;
+        padding: 0.7rem 1rem;
+    }
+
+    /* ── 7. 班級課表：搜尋、選單一列，年級按鈕在下方 ── */
+    .class-schedule-container .filter-tabs { margin-top: 0; }
+    .class-schedule-container .tab-btn { font-size: 1.08rem; }
+    .class-schedule-container .filter-panel {
+        padding: 1.75rem 2.25rem;
+        gap: 1.5rem;
+        border-radius: 24px;
+        margin-bottom: 1.75rem;
+    }
+    .class-schedule-container .top-controls {
+        max-width: none;
+        gap: 2.5rem;
+    }
+    .class-schedule-container .search-group,
+    .class-schedule-container .select-group {
+        min-width: 0;
+    }
+    .class-schedule-container .grade-chips { gap: 0.75rem; margin-top: 0; }
+    .class-schedule-container .grade-chip {
+        font-size: 1.05rem;
+        padding: 0.65rem 1.6rem;
+    }
+
+    /* ── 8. 課表格子：字放大、格子更好掃讀 ── */
+    .schedule-card { padding: 1.25rem; }
+    .schedule-container { --time-col-width: 120px; }
+    .header-cell {
+        font-size: 1.12rem;
+        padding: 0.95rem 0.5rem;
+        letter-spacing: 0.08em;
+    }
+    .time-cell {
+        font-size: 1.02rem;
+        color: #334155;
+    }
+    .data-cell { min-height: 92px; }
+    .cell-content { gap: 6px; padding: 10px 8px; }
+    .cell-main {
+        font-size: 1.32rem;
+        font-weight: 800;
+        line-height: 1.25;
+    }
+    .cell-sub {
+        font-size: 1.02rem;
+        font-weight: 600;
+        color: #334155;
+        padding: 3px 12px;
+        background: #eef2ff;
+        border-color: #e0e7ff;
+    }
+    .row-break .time-cell { font-size: 1rem !important; }
+    .loading-state { font-size: 1.12rem; }
+
+    /* ── 9. 頁尾 ── */
+    .site-footer__brand strong { font-size: 1.15rem; }
+    .site-footer__brand span { font-size: 0.98rem; }
+    .site-footer__points strong { font-size: 1.02rem; }
+    .site-footer__points small { font-size: 0.95rem; }
+    .site-footer__link { font-size: 0.98rem; }
+    .site-credit { font-size: 1rem; }
+    .site-footer__version { font-size: 0.92rem; }
+}
+
+/* 首頁卡片的「前往」提示：手機也顯示，但跟著卡片字級 */
+.action-card .card-go {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-weight: 800;
+    color: var(--accent-color, #4f46e5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard .action-card:hover { transform: none; }
+}
+
+/* ── 10. 搜尋框：放大鏡不要壓到提示文字（各寬度） ── */
+.teacher-schedule-container .search-icon,
+.class-schedule-container .search-icon {
+    left: 1.05rem;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+.teacher-schedule-container .search-input,
+.class-schedule-container .search-input {
+    padding-left: 3.1rem;
+}
+
+/* ── 11. 手機：最小字不低於約 13px ── */
+@media (max-width: 1024px) {
+    .semester-label { font-size: 0.8rem; }
+    .field-label { font-size: 0.92rem; }
+}
+@media (max-width: 640px) {
+    .cell-main { font-size: 0.95rem; }
+    .cell-sub { font-size: 0.82rem; }
+    .header-cell, .time-cell { font-size: 0.88rem; }
+}
+
+/* ── 12. 手機首頁：學期／系統狀態分兩行，不在詞中間斷行 ── */
+@media (max-width: 640px) {
+    .dashboard .subtitle {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        border-radius: 16px;
+        padding: 8px 16px;
+    }
+    .dashboard .subtitle .divider { display: none; }
+}

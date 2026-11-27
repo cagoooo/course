@@ -47,7 +47,9 @@ function ClassSchedule() {
             ]);
 
             setClasses(clList.map(c => ({ ...c, name: normalizeName(c) })));
-            setClassrooms(crList.map(r => ({ ...r, name: normalizeName(r) })));
+            setClassrooms(crList
+                .map(r => ({ ...r, name: normalizeName(r) }))
+                .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.name).localeCompare(String(b.name), 'zh-Hant')));
 
             setCourses(cList.map(c => ({ ...c, name: normalizeName(c) })));
             setTeachers(tList.map(t => ({ ...t, name: normalizeName(t) })));
@@ -70,7 +72,10 @@ function ClassSchedule() {
     // Format raw periods to scheduleData
     const formatSchedule = (data) => {
         return data.map(cell => {
-            if (!cell || (!cell.courseId && !cell.classId)) return null;
+            if (!cell || (!cell.courseId && !cell.classId && !cell.label)) return null;
+
+            // 教室的非班級使用時段（族語直播共學、本土語分組、課照班…）
+            if (cell.label) return { topLine: cell.label, bottomLine: cell.note || '' };
 
             if (viewMode === 'class') {
                 const crs = courses.find(c => c.id === cell.courseId);

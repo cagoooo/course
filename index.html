@@ -3,7 +3,8 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="icon" href="./favicon.ico?v=__BUILD_VERSION__" sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=__BUILD_VERSION__" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- 🛡️ App 內建瀏覽器防護：Google OAuth 禁止在 WebView 登入（403 disallowed_useragent） -->
     <!-- LINE → 自動帶 openExternalBrowser=1 跳系統預設瀏覽器 -->
@@ -66,15 +67,37 @@
             });
         })();
     </script>
-  <title>SMES 課表查詢系統</title>
+  <title>SMES 課表查詢系統｜石門國小</title>
+  <meta name="description" content="桃園市龍潭區石門國民小學課表查詢：輸入姓名查教師課表、選年級查班級課表，也能查專科教室的使用時段，手機、平板、電腦都能看。" />
+  <meta name="build-version" content="__BUILD_VERSION__" />
+  <link rel="canonical" href="https://cagoooo.github.io/course/" />
 
-  <!-- PWA 元標籤 -->
-  <link rel="manifest" href="./manifest.json" />
+  <!-- PWA 元標籤（manifest 由 vite-plugin-pwa 產生並自動加入） -->
   <meta name="theme-color" content="#6366f1" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=__BUILD_VERSION__" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="SMES 排課" />
+  <meta name="apple-mobile-web-app-title" content="SMES 課表" />
+
+  <!-- 社群分享卡片（LINE、Facebook）：og:image 一定用絕對網址，加版本號讓平台重新抓圖 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SMES 課表查詢系統" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:url" content="https://cagoooo.github.io/course/" />
+  <meta property="og:title" content="SMES 課表查詢系統｜石門國小" />
+  <meta property="og:description" content="老師、班級、專科教室課表隨時查，手機、平板、電腦都能看。" />
+  <meta property="og:image" content="https://cagoooo.github.io/course/og-image.jpg?v=__BUILD_VERSION__" />
+  <meta property="og:image:secure_url" content="https://cagoooo.github.io/course/og-image.jpg?v=__BUILD_VERSION__" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="石門國小 SMES 課表查詢系統：教師課表、班級課表、專科教室，搭配實際班級課表畫面" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SMES 課表查詢系統｜石門國小" />
+  <meta name="twitter:description" content="老師、班級、專科教室課表隨時查，手機、平板、電腦都能看。" />
+  <meta name="twitter:image" content="https://cagoooo.github.io/course/og-image.jpg?v=__BUILD_VERSION__" />
+  <meta name="twitter:image:alt" content="石門國小 SMES 課表查詢系統" />
 </head>
 
 <body>

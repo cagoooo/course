@@ -2,19 +2,12 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
+import './styles/desktop-ux.css'
 
-import { registerSW } from 'virtual:pwa-register'
+import { initUpdateNotifier } from './pwa/updateNotifier'
 
-const updateSW = registerSW({
-    onNeedRefresh() {
-        if (confirm('New content available. Reload?')) {
-            updateSW(true)
-        }
-    },
-    onOfflineReady() {
-        console.log('App ready to work offline')
-    },
-})
+// 新版本通知：偵測到新版時跳出卡片，由使用者按「立即更新」才重新整理
+initUpdateNotifier()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>

@@ -1,7 +1,8 @@
 import { NavLink } from 'react-router-dom';
 import './SiteFooter.css';
 
-const APP_VERSION = 'v2.12.2';
+// 版本號由 vite.config.js 依 package.json 注入
+const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? `v${__APP_VERSION__}` : 'dev';
 
 const points = [
     { icon: '🤖', title: 'AI 自動排課', desc: '用基因演算法排出全校課表，衝突自動檢查' },

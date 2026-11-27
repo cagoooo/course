@@ -43,13 +43,15 @@ function Dashboard() {
                 <Link to="/teacher" className="action-card card-teacher">
                     <div className="icon">👨‍🏫</div>
                     <h3>查詢教師課表</h3>
-                    <p>依教師姓名查詢每週授課節數與班級，支援個人課表列印。</p>
+                    <p>輸入姓名就能找到老師，一週授課的班級與科目一目了然，導師會標示帶的班級。</p>
+                    <span className="card-go">前往查詢 →</span>
                 </Link>
 
                 <Link to="/class" className="action-card card-class">
                     <div className="icon">🏫</div>
                     <h3>查詢班級課表</h3>
-                    <p>依年級班級查詢該班每週課程內容，支援班級課表批量導出。</p>
+                    <p>點年級、選班級，查看每週課程與授課老師；也能查專科教室的使用時段。</p>
+                    <span className="card-go">前往查詢 →</span>
                 </Link>
 
                 {isAdmin && (
