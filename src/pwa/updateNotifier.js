@@ -23,7 +23,7 @@ const CHECK_EVERY_MS = 30 * 60 * 1000;
 const FOREGROUND_MIN_GAP_MS = 10 * 60 * 1000;
 const LAST_SEEN_KEY = 'smes_last_seen_build';
 // 這一版更新了什麼（「已更新」提示用；每次發版同步修改）
-const WHATS_NEW = '電腦版字更大更清楚、可以查專科教室課表，有新版本時也會跳通知提醒';
+const WHATS_NEW = '手機版課表五天一次看完，不用再左右滑；導覽列和外框也更精簡，閱讀區更大';
 
 let registration = null;
 let shownVersion = null;

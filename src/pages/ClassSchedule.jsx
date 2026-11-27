@@ -90,7 +90,7 @@ function ClassSchedule() {
                 const tch = teachers.find(t => t.id === cell.teacherId);
                 return {
                     topLine: cls ? cls.name : (cell.classId || ''),
-                    bottomLine: `${crs ? crs.name : (cell.courseId || '')} (${tch ? tch.name : '未知'})`
+                    bottomLine: `${crs ? crs.name : (cell.courseId || '')} ${tch ? tch.name : ''}`.trim()
                 };
             }
         });

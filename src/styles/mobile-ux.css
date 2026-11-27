@@ -1,0 +1,282 @@
+/*
+ * 手機／平板閱讀加強（2026-11-27 v2.15）
+ * 目標：拿掉層層外框留白，把畫面留給課表。最後載入（main.jsx 在 desktop-ux.css 之後 import）。
+ * 改善前（390 寬）：導覽列 224px 且固定在上方、課表只剩 242px 寬一次只看得到「週一」、
+ *                  班級篩選區 509px、頁尾 631px。
+ * 電腦版（≥1025px）不受影響。
+ */
+
+/* ── 1. 導覽列：兩行就好（標誌＋學期／頁面＋登入） ── */
+@media (max-width: 1024px) {
+    .main-nav {
+        display: grid !important;
+        /* 學期選單跨兩欄、登入只佔最右欄，按鈕列才不會被學期選單擠窄 */
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        grid-template-areas:
+            'logo sem sem'
+            'items items auth';
+        align-items: center;
+        gap: 0.4rem 0.5rem;
+        padding: 0.55rem 0.75rem !important;
+        border-radius: 18px;
+        margin-bottom: 0.75rem !important;
+    }
+    .main-nav:hover { transform: none; }
+
+    .nav-links { display: contents !important; }
+
+    .nav-logo {
+        grid-area: logo;
+        width: auto !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        margin: 0 !important;
+        font-size: 1.15rem !important;
+        gap: 0.4rem;
+        min-width: 0;
+    }
+    .nav-logo-img { height: 32px; }
+
+    .semester-selector-container {
+        grid-area: sem;
+        width: auto !important;
+        justify-self: end;
+    }
+    .semester-display {
+        flex-direction: row !important;
+        width: auto !important;
+        max-width: none !important;
+        padding: 2px 4px 2px 10px !important;
+        gap: 0.2rem !important;
+    }
+    .semester-label { display: none; }
+    .semester-select {
+        width: auto !important;
+        font-size: 0.92rem !important;
+        padding: 4px 22px 4px 2px !important;
+        text-align: left !important;
+        text-align-last: left !important;
+    }
+
+    .nav-group-items {
+        grid-area: items;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+        gap: 0.25rem !important;
+        overflow-x: auto;
+        scrollbar-width: none;
+        min-width: 0;
+    }
+    .nav-group-items::-webkit-scrollbar { display: none; }
+    .nav-item {
+        font-size: 0.98rem !important;
+        padding: 0.45rem 0.8rem !important;
+        border-radius: 10px;
+    }
+
+    .nav-group-auth {
+        grid-area: auth;
+        width: auto !important;
+        margin: 0 !important;
+        justify-content: flex-end !important;
+    }
+    .user-info {
+        width: auto !important;
+        padding: 2px 6px !important;
+        gap: 6px;
+    }
+    .user-name { max-width: 90px; font-size: 0.85rem; }
+}
+
+/* 手機：導覽列不再固定在上方，捲動時不擋課表 */
+@media (max-width: 640px) {
+    .main-nav {
+        position: relative !important;
+        top: 0 !important;
+    }
+}
+
+/* ── 2. 課表：五天一次看完，不用左右滑 ── */
+@media (max-width: 1024px) {
+    .schedule-header,
+    .schedule-row {
+        min-width: 0;
+        grid-template-columns: var(--time-col-width) repeat(5, minmax(0, 1fr));
+    }
+    .schedule-container { --time-col-width: 76px; }
+    .mobile-scroll-hint { display: none !important; }
+}
+
+@media (max-width: 640px) {
+    .schedule-container {
+        --time-col-width: 46px;
+        border-radius: 10px;
+    }
+    .header-cell {
+        padding: 0.55rem 0.1rem;
+        font-size: 0.88rem;
+        letter-spacing: 0;
+    }
+    .time-cell {
+        font-size: 0.74rem;
+        padding: 2px 1px;
+        letter-spacing: -0.02em;
+        text-align: center;
+    }
+    .data-cell { min-height: 62px; }
+    .cell-content {
+        padding: 6px 2px;
+        gap: 3px;
+    }
+    .cell-main {
+        font-size: clamp(0.8rem, 3.6vw, 0.92rem);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        word-break: break-word;
+    }
+    .cell-sub {
+        font-size: 0.74rem;
+        padding: 1px 3px;
+        letter-spacing: -0.04em;
+        border-radius: 5px;
+        line-height: 1.3;
+        /* 人名、科目不要從中間斷開，只在空格換行（例：「創客 林憲霸」→ 兩行） */
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+    }
+    .row-break,
+    .row-break .data-cell,
+    .row-break .time-cell {
+        height: 30px !important;
+        min-height: 30px !important;
+    }
+    .row-break .time-cell { font-size: 0.74rem !important; }
+}
+
+/* ── 3. 外框留白：只留一層 ── */
+@media (max-width: 640px) {
+    .app-container {
+        padding: 0.6rem max(10px, env(safe-area-inset-right, 0px)) 0.75rem max(10px, env(safe-area-inset-left, 0px));
+    }
+
+    .teacher-schedule-container,
+    .class-schedule-container {
+        padding: 0.25rem 0 0.5rem;
+    }
+
+    .teacher-schedule-container .header-section,
+    .class-schedule-container .header-section {
+        margin-bottom: 0.75rem;
+    }
+    .teacher-schedule-container .page-title,
+    .class-schedule-container .page-title {
+        font-size: 1.45rem;
+        margin: 0.25rem 0 0.6rem;
+    }
+
+    .schedule-card {
+        padding: 6px !important;
+        border-radius: 16px !important;
+        box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.18) !important;
+    }
+
+    .loading-state { min-height: 140px !important; }
+}
+
+/* ── 4. 篩選區：縮小高度，年級按鈕改成一列可左右滑 ── */
+@media (max-width: 640px) {
+    .teacher-schedule-container .filter-panel,
+    .class-schedule-container .filter-panel {
+        padding: 0.85rem 0.85rem 0.9rem;
+        border-radius: 18px;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+    .teacher-schedule-container .search-group,
+    .teacher-schedule-container .select-group,
+    .class-schedule-container .search-group,
+    .class-schedule-container .select-group {
+        gap: 0.35rem;
+    }
+    .class-schedule-container .top-controls { gap: 0.6rem; }
+    .teacher-schedule-container .field-label,
+    .class-schedule-container .field-label {
+        font-size: 0.88rem;
+        margin-left: 0.2rem;
+    }
+    .teacher-schedule-container .search-input,
+    .class-schedule-container .search-input {
+        padding-top: 0.65rem;
+        padding-bottom: 0.65rem;
+        border-radius: 12px;
+    }
+    .teacher-schedule-container .main-select,
+    .class-schedule-container .main-select {
+        padding: 0.7rem 2.4rem 0.7rem 0.9rem;
+        border-radius: 12px;
+        font-size: 1rem;
+    }
+    .teacher-schedule-container .filter-btn {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.9rem;
+    }
+
+    .class-schedule-container .filter-tabs { padding: 0.3rem; border-radius: 14px; }
+    .class-schedule-container .tab-btn { padding: 0.5rem 1.1rem; font-size: 0.95rem; border-radius: 10px; }
+
+    .class-schedule-container .grade-chips {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 0.4rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin: 0 -0.85rem;
+        padding: 0 0.85rem 2px;
+        width: calc(100% + 1.7rem);
+    }
+    .class-schedule-container .grade-chips::-webkit-scrollbar { display: none; }
+    .class-schedule-container .grade-chip {
+        flex: none;
+        padding: 0.45rem 0.9rem;
+        font-size: 0.92rem;
+        border-radius: 10px;
+    }
+}
+
+/* ── 5. 首頁：卡片改成橫排小卡 ── */
+@media (max-width: 640px) {
+    .dashboard { padding: 0.5rem 0 0.25rem; }
+    .dashboard .page-header { margin-bottom: 1rem; }
+    .dashboard .page-header h1 {
+        font-size: 1.6rem;
+        line-height: 1.3;
+        margin: 0 0 0.6rem;
+    }
+    .dashboard .grid-container { gap: 0.75rem; }
+    .dashboard .action-card {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 0.9rem;
+        align-items: center;
+        padding: 1rem 1rem 1rem 1.2rem;
+        border-radius: 18px;
+    }
+    .dashboard .action-card .icon {
+        grid-row: 1 / 4;
+        font-size: 2.4rem;
+        margin: 0;
+    }
+    .dashboard .action-card h3 { font-size: 1.2rem; margin: 0 0 0.25rem; }
+    .dashboard .action-card p { font-size: 0.92rem; line-height: 1.55; }
+    .dashboard .action-card .card-go { margin-top: 0.35rem; font-size: 0.92rem; }
+}
+
+/* ── 6. 頁尾：只留品牌、連結、署名 ── */
+@media (max-width: 640px) {
+    .site-footer { margin-top: 1.25rem; border-radius: 16px; }
+    .site-footer__inner { padding: 1rem 0.9rem 0.6rem; gap: 0.75rem; }
+    .site-footer__points { display: none; }
+    .site-footer__links { gap: 0.4rem; }
+    .site-footer__link { padding: 0.35rem 0.8rem; font-size: 0.88rem; }
+    .site-footer__bottom { margin: 0 0.9rem; padding: 0.6rem 0 0.8rem; gap: 0.3rem; }
+}

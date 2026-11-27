@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
 import './styles/desktop-ux.css'
+import './styles/mobile-ux.css'
 
 import { initUpdateNotifier } from './pwa/updateNotifier'
 
