@@ -42,6 +42,8 @@ export default defineConfig({
             },
             includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png'],
             workbox: {
+                // 從舊的自動更新模式轉換時，第一次安裝直接接手一次（見 public/sw-transition.js）
+                importScripts: ['sw-transition.js'],
                 // 允許快取較大的 chunk (exceljs/firebase 拆分後仍可能 >2MB)
                 maximumFileSizeToCacheInBytes: 3 * 1024 * 1024, // 3 MB
                 // 只快取 http/https 請求，排除 chrome-extension:// 等非標準協定
