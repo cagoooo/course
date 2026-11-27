@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { firestoreService } from '../services/firestoreService';
 import { useSemester } from '../contexts/SemesterContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -25,6 +25,8 @@ function ClassSchedule() {
     const [loading, setLoading] = useState(true);
     const [isEditing, setIsEditing] = useState(false);
     const [saveLoading, setSaveLoading] = useState(false);
+    const scheduleRef = useRef(null);
+    const scrollAfterPick = useRef(false);
 
     // Initial Load
     useEffect(() => {
@@ -119,6 +121,30 @@ function ClassSchedule() {
         fetchSchedule();
     }, [selectedId, viewMode, courses, teachers, classes, currentSemesterId]);
 
+    // 點了班級／教室按鈕後，課表出現就自動捲過去（手機上課表在按鈕下方，不捲看不到）
+    useEffect(() => {
+        if (!scheduleData || !scrollAfterPick.current) return;
+        scrollAfterPick.current = false;
+        const el = scheduleRef.current;
+        if (!el) return;
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        // 電腦版導覽列固定在上方，要扣掉它的高度，課表標題才不會被蓋住
+        const nav = document.querySelector('.main-nav');
+        const navStyle = nav ? getComputedStyle(nav) : null;
+        const navOffset = nav && navStyle.position === 'sticky' ? nav.getBoundingClientRect().height + parseFloat(navStyle.top || 0) : 0;
+        // 用 offsetTop 累加計算位置：卡片有「往上滑入」動畫，getBoundingClientRect 會量到動畫中的偏移
+        let docTop = 0;
+        for (let n = el; n; n = n.offsetParent) docTop += n.offsetTop;
+        const top = docTop - navOffset - 12;
+        window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+    }, [scheduleData]);
+
+    const pickItem = (id) => {
+        scrollAfterPick.current = true;
+        setIsEditing(false);
+        setSelectedId(id);
+    };
+
     const handleMove = (from, to) => {
         if (viewMode !== 'class') return; // Only allow editing in class view
 
@@ -185,6 +211,29 @@ function ClassSchedule() {
         }
     }, [viewMode, classes, classrooms, selectedGrade, searchQuery]);
 
+    // 按鈕分組：班級依年級分行；教室一組
+    const optionGroups = useMemo(() => {
+        if (viewMode !== 'class') return [{ key: 'rooms', label: null, items: filteredOptions }];
+        return [1, 2, 3, 4, 5, 6]
+            .map(g => ({
+                key: `g${g}`,
+                label: `${g}年級`,
+                items: filteredOptions.filter(c => c.grade === g).sort((a, b) => (a.classNum || 0) - (b.classNum || 0))
+            }))
+            .filter(gr => gr.items.length > 0);
+    }, [viewMode, filteredOptions]);
+
+    const selectedItem = viewMode === 'class'
+        ? classes.find(c => c.id === selectedId)
+        : classrooms.find(r => r.id === selectedId);
+    const homeroomName = viewMode === 'class' && selectedItem?.homeroomTeacherId
+        ? teachers.find(t => t.id === selectedItem.homeroomTeacherId)?.name
+        : null;
+    const splitRoomName = (name) => {
+        const m = String(name || '').match(/^(.*?)(C\d{3})$/);
+        return m ? { main: m[1], code: m[2] } : { main: name, code: '' };
+    };
+
     if (loading) {
         return (
             <div className="class-schedule-container">
@@ -203,53 +252,83 @@ function ClassSchedule() {
                 </div>
             </header>
 
-            <div className="filter-panel">
-                <div className="top-controls">
-                    <div className="search-group">
-                        <label className="field-label">🔎 快速搜尋</label>
-                        <div className="input-wrapper">
-                            <span className="search-icon">🔍</span>
-                            <input type="text" placeholder={viewMode === 'class' ? "搜尋年級、班級..." : "搜尋教室名稱..."} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="search-input" />
-                        </div>
+            <div className="filter-panel class-picker">
+                <div className="class-picker__search">
+                    <div className="input-wrapper">
+                        <span className="search-icon">🔍</span>
+                        <input
+                            type="text"
+                            aria-label={viewMode === 'class' ? '搜尋班級' : '搜尋教室'}
+                            placeholder={viewMode === 'class' ? '搜尋班級，例如：5年5、五年' : '搜尋教室，例如：電腦、自然'}
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="search-input"
+                        />
                     </div>
-
-                    <div className="select-group">
-                        <label className="field-label">{viewMode === 'class' ? '📍 選擇班級' : '📍 選擇教室'}</label>
-                        <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)} className="main-select">
-                            <option value="">{viewMode === 'class' ? '選擇班級...' : '選擇教室...'} ({filteredOptions.length} 個符合)</option>
-                            {filteredOptions.map(opt => <option key={opt.id} value={opt.id}>{opt.name || opt.id}</option>)}
-                        </select>
-                    </div>
-
-                    {/* Edit Control for Class/Editor/Admin */}
-                    {selectedId && viewMode === 'class' && isEditor && (
-                        <div className="edit-controls">
-                            {!isEditing ? (
-                                <button className="btn btn-outline" onClick={() => setIsEditing(true)}>✍️ 進入調整模式</button>
-                            ) : (
-                                <div className="btn-group">
-                                    <button className="btn btn-primary" onClick={handleSave} disabled={saveLoading}>
-                                        {saveLoading ? '儲存中...' : '💾 儲存修改'}
-                                    </button>
-                                    <button className="btn btn-outline" onClick={handleCancel}>取消</button>
-                                </div>
-                            )}
-                        </div>
-                    )}
                 </div>
 
                 {viewMode === 'class' && (
-                    <div className="grade-chips">
-                        <button className={`grade-chip ${selectedGrade === 'all' ? 'active' : ''}`} onClick={() => setSelectedGrade('all')}>全部</button>
+                    <div className="grade-chips" role="group" aria-label="選擇年級">
+                        <button className={`grade-chip ${selectedGrade === 'all' ? 'active' : ''}`} aria-pressed={selectedGrade === 'all'} onClick={() => setSelectedGrade('all')}>全部</button>
                         {[1, 2, 3, 4, 5, 6].map(g => (
-                            <button key={g} className={`grade-chip ${selectedGrade === g.toString() ? 'active' : ''}`} onClick={() => setSelectedGrade(g.toString())}>{g}年級</button>
+                            <button key={g} className={`grade-chip ${selectedGrade === g.toString() ? 'active' : ''}`} aria-pressed={selectedGrade === g.toString()} onClick={() => setSelectedGrade(g.toString())}>{g}年級</button>
                         ))}
                     </div>
                 )}
+
+                <div className="class-picker__groups">
+                    {optionGroups.length === 0 && (
+                        <p className="class-picker__empty">找不到符合「{searchQuery}」的{viewMode === 'class' ? '班級' : '教室'}</p>
+                    )}
+                    {optionGroups.map(group => (
+                        <div key={group.key} className="class-picker__group">
+                            {group.label && optionGroups.length > 1 && <span className="class-picker__label">{group.label}</span>}
+                            <div className="class-picker__items" role="group" aria-label={group.label || '選擇教室'}>
+                                {group.items.map(opt => {
+                                    const active = opt.id === selectedId;
+                                    if (viewMode === 'class') {
+                                        return (
+                                            <button key={opt.id} className={`class-chip ${active ? 'active' : ''}`} aria-pressed={active} onClick={() => pickItem(opt.id)}>
+                                                {opt.name}
+                                            </button>
+                                        );
+                                    }
+                                    const { main, code } = splitRoomName(opt.name);
+                                    return (
+                                        <button key={opt.id} className={`class-chip class-chip--room ${active ? 'active' : ''}`} aria-pressed={active} onClick={() => pickItem(opt.id)}>
+                                            <span>{main}</span>
+                                            {code && <small>{code}</small>}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
 
             {selectedId ? (
-                <div className="schedule-card">
+                <div className="schedule-card" ref={scheduleRef}>
+                    <div className="schedule-card__head">
+                        <h3 className="schedule-card__title">
+                            {viewMode === 'class' ? '🏫' : '🎨'} {selectedItem?.name || selectedId}
+                            {homeroomName && <span className="schedule-card__sub">導師：{homeroomName}</span>}
+                        </h3>
+                        {viewMode === 'class' && isEditor && (
+                            <div className="edit-controls">
+                                {!isEditing ? (
+                                    <button className="btn btn-outline" onClick={() => setIsEditing(true)}>✍️ 進入調整模式</button>
+                                ) : (
+                                    <div className="btn-group">
+                                        <button className="btn btn-primary" onClick={handleSave} disabled={saveLoading}>
+                                            {saveLoading ? '儲存中...' : '💾 儲存修改'}
+                                        </button>
+                                        <button className="btn btn-outline" onClick={handleCancel}>取消</button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
                     {isEditing && (
                         <div className="edit-banner">
                             <small>💡 提示：按住並拖曳方塊即可調課。{role === 'editor' && '您僅能調整彈性、校本等非核心學科。'}</small>
@@ -265,7 +344,7 @@ function ClassSchedule() {
                 </div>
             ) : (
                 <div className="loading-state" style={{ background: 'rgba(255,255,255,0.5)', borderRadius: '24px', border: '2px dashed #cbd5e0' }}>
-                    <p>請從上方選單選擇{viewMode === 'class' ? '班級' : '教室'}以查看課表</p>
+                    <p>👆 點上方的{viewMode === 'class' ? '班級' : '教室'}按鈕，就會顯示課表</p>
                 </div>
             )}
         </div>
