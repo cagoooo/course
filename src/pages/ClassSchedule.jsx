@@ -4,6 +4,7 @@ import { useSemester } from '../contexts/SemesterContext';
 import { useAuth } from '../contexts/AuthContext';
 import { canMoveCourse } from '../utils/rbac';
 import ScheduleGrid from '../components/ScheduleGrid';
+import { maskName } from '../utils/maskName';
 import './ClassSchedule.css';
 import '../styles/picker.css';
 
@@ -55,7 +56,7 @@ function ClassSchedule() {
                 .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.name).localeCompare(String(b.name), 'zh-Hant')));
 
             setCourses(cList.map(c => ({ ...c, name: normalizeName(c) })));
-            setTeachers(tList.map(t => ({ ...t, name: normalizeName(t) })));
+            setTeachers(tList.map(t => ({ ...t, name: maskName(normalizeName(t)) }))); // 公開頁去識別化
 
             // Reset selection on semester change
             setSelectedId('');

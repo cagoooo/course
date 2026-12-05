@@ -23,7 +23,7 @@ const CHECK_EVERY_MS = 30 * 60 * 1000;
 const FOREGROUND_MIN_GAP_MS = 10 * 60 * 1000;
 const LAST_SEEN_KEY = 'smes_last_seen_build';
 // 這一版更新了什麼（「已更新」提示用；每次發版同步修改）
-const WHATS_NEW = '教師課表也改成直接點名字：導師依年級排好、科任標出科目，點一下就看到課表和本週節數';
+const WHATS_NEW = '老師姓名改成去識別化顯示（例如黃O楊），保護老師個資；用姓氏搜尋照樣找得到';
 
 let registration = null;
 let shownVersion = null;

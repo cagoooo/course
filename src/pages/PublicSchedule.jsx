@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { firestoreService } from '../services/firestoreService';
 import ScheduleGrid from '../components/ScheduleGrid';
+import { maskName } from '../utils/maskName';
 import './PublicSchedule.css';
 
 function PublicSchedule() {
@@ -30,7 +31,7 @@ function PublicSchedule() {
                 }));
                 const te = teRaw.map(t => ({
                     ...t,
-                    name: (typeof t.name === 'object' && t.name !== null) ? (t.name.name || Object.values(t.name)[0]) : t.name
+                    name: maskName((typeof t.name === 'object' && t.name !== null) ? (t.name.name || Object.values(t.name)[0]) : t.name)
                 }));
 
                 let targetName = id;

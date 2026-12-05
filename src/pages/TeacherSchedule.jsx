@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { firestoreService } from '../services/firestoreService';
 import { useSemester } from '../contexts/SemesterContext';
 import ScheduleGrid from '../components/ScheduleGrid';
+import { maskName } from '../utils/maskName';
 import './TeacherSchedule.css';
 import '../styles/picker.css';
 
@@ -62,13 +63,13 @@ function TeacherSchedule() {
                 const mainCourseId = ranked[0]?.[0] || null;
                 return {
                     ...t,
-                    name: nameOf(t),
+                    name: maskName(nameOf(t)), // 公開頁去識別化：黃O楊
                     homeroomClass: homeroomLabel,
                     homeroomGrade: homeroom?.grade || null,
                     homeroomNum: homeroom?.classNum || 0,
                     isHomeroom: !!homeroom,
                     mainSubject: mainCourseId ? courseName(mainCourseId) : '',
-                    // 搜尋用：這位老師教的所有科目（例：王玥主要教國際，也教英語）
+                    // 搜尋用：這位老師教的所有科目（例：主要教國際，也教英語）
                     subjects: ranked.map(([id]) => courseName(id)).filter(Boolean),
                     periods: st?.total || 0
                 };
