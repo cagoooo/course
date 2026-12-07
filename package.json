@@ -40,9 +40,18 @@
     "@testing-library/user-event": "^14.6.1",
     "@vitest/coverage-v8": "^4.1.4",
     "dotenv": "^17.2.3",
-    "happy-dom": "^20.9.0",
+    "happy-dom": "^21.0.4",
     "pdfjs-dist": "^4.10.38",
     "vite-plugin-pwa": "^1.2.0",
     "vitest": "^4.0.18"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "exceljs": {
+      "uuid": "^11.1.1"
+    },
+    "workbox-build": {
+      "glob": "^14.0.6"
+    }
   }
 }
