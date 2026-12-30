@@ -74,7 +74,8 @@ jobs:
         run: npm ci
 
       - name: Install Firebase CLI
-        run: npm install -g firebase-tools
+        # 鎖在 15.x：16 版起不支援上面設定的 Java 21，模擬器會直接結束
+        run: npm install -g firebase-tools@15
 
       - name: Run Firestore Rules tests via emulator
         run: |
